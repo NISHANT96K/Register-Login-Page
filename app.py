@@ -1,7 +1,10 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template,session, request
 import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 app = Flask(__name__)
+app.secret_key = "change-this-later"
 
 def init_db():
     conn = sqlite3.connect("database.db")
@@ -29,26 +32,48 @@ def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
-        print(username, password)
-        return "Form received"
+
+        conn = sqlite3.connect("database.db")
+        try:
+            result = conn.execute(
+                "SELECT * FROM users WHERE username = ?", (username,)
+            )
+            user = result.fetchone()
+
+        finally:
+            conn.close()
+
+        if  user and check_password_hash(user[2], password):
+            session["user_id"] = user[0]
+            session["username"] = user[1]
+            return "login sucessful "
+        return "Wrong username or password"
+
     return render_template("login.html")
+
+
 
 @app.route("/register", methods = ["GET", "POST"])
 def register():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
-
+        conn = sqlite3.connect("database.db")
         try:
-            conn = sqlite3.connect("database.db")
-            conn.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, password))
+            hashed  = generate_password_hash(password)
+            conn.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, hashed))
             conn.commit()
-            conn.close()
         except sqlite3.IntegrityError:
             return "User Already Exist"
-        
+        finally:
+            conn.close()
+
         return "Account Created"
     return render_template("register.html")
+
+@app.route("/whoami")
+def whoami():
+    return f"Logged in as {session.get('username')}"
 
 if __name__ == "__main__":
     init_db()
