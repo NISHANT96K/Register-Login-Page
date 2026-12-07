@@ -1,4 +1,4 @@
-from flask import Flask, render_template,session, request, redirect, url_for
+from flask import Flask, render_template,session, request, redirect, url_for, flash
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -47,8 +47,8 @@ def login():
         if user and check_password_hash(user[2], password):
             session["user_id"] = user[0]
             session["username"] = user[1]
-            return "logged in successful"
-        return "Wrong username or password"
+            return redirect(url_for("dashboard"))
+        flash("Wrong username or password")
 
     return render_template("login.html") 
 
@@ -77,7 +77,8 @@ def dashboard():
     if "user_id" not in session: #is the wristband missing?
         return redirect(url_for("login")) #yes : stop here and send them  to login page
 
-    return f"Welcome, {session['username']}!" #no : greet them 
+    # return f"Welcome, {session['username']}!" #no : greet them 
+    return render_template("dashboard.html")
 
 
 @app.route("/whoami")
@@ -87,7 +88,7 @@ def whoami():
 @app.route("/logout")
 def logout():
     session.clear()
-    return "You are logout"
+    return redirect(url_for("login"))
 
 if __name__ == "__main__":
     init_db()
