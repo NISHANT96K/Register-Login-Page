@@ -1,4 +1,4 @@
-from flask import Flask, render_template,session, request
+from flask import Flask, render_template,session, request, redirect, url_for
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -27,29 +27,30 @@ def home():
 def about():
     return "This is About Page"
 
-@app.route("/login", methods=["POST","GET"])
+@app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
 
         conn = sqlite3.connect("database.db")
+
         try:
             result = conn.execute(
-                "SELECT * FROM users WHERE username = ?", (username,)
+                "SELECT * FROM users WHERE username = ?", (username, )
             )
             user = result.fetchone()
 
         finally:
             conn.close()
 
-        if  user and check_password_hash(user[2], password):
+        if user and check_password_hash(user[2], password):
             session["user_id"] = user[0]
             session["username"] = user[1]
-            return "login sucessful "
+            return "logged in successful"
         return "Wrong username or password"
 
-    return render_template("login.html")
+    return render_template("login.html") 
 
 
 
@@ -71,9 +72,22 @@ def register():
         return "Account Created"
     return render_template("register.html")
 
+@app.route("/dashboard")
+def dashboard():
+    if "user_id" not in session: #is the wristband missing?
+        return redirect(url_for("login")) #yes : stop here and send them  to login page
+
+    return f"Welcome, {session['username']}!" #no : greet them 
+
+
 @app.route("/whoami")
 def whoami():
     return f"Logged in as {session.get('username')}"
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return "You are logout"
 
 if __name__ == "__main__":
     init_db()
