@@ -65,11 +65,14 @@ def register():
             conn.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, hashed))
             conn.commit()
         except sqlite3.IntegrityError:
-            return "User Already Exist"
+            flash("User already Exist!")
+            return redirect(url_for("register"))
         finally:
             conn.close()
 
-        return "Account Created"
+        flash("Account Created, Now log in.")
+        return redirect(url_for("login"))
+
     return render_template("register.html")
 
 @app.route("/dashboard")
