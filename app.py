@@ -1,10 +1,13 @@
-from flask import Flask, render_template,session, request, redirect, url_for, flash
+import os
 import sqlite3
+from flask import Flask, render_template,session, request, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
 
-
+load_dotenv()
+     
 app = Flask(__name__)
-app.secret_key = "change-this-later"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-key")
 
 def init_db():
     conn = sqlite3.connect("database.db")
