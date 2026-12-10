@@ -1,0 +1,97 @@
+/* style.css: put this file in your project's static/ folder.
+   It styles plain HTML tags only, so no HTML changes are needed. */
+
+/* 1. Colors live in one place. Change a value here and the whole app updates. */
+:root {
+    --page: #eef2f6;      /* page background */
+    --card: #ffffff;      /* form background */
+    --ink: #1b2a3a;       /* main text */
+    --muted: #5b6b7b;     /* secondary text */
+    --line: #cfd8e1;      /* borders */
+    --accent: #0f766e;    /* buttons and links */
+    --accent-dark: #0b5c56;
+}
+
+/* 2. Page: one narrow centered column that holds everything */
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.5;
+    max-width: 380px;      /* keeps lines short and readable */
+    margin: 0 auto;        /* centers the column */
+    padding: 3rem 1rem;    /* breathing room on phones too */
+}
+
+h2 {
+    font-size: 1.6rem;
+    margin: 0 0 1rem;
+}
+
+/* 3. Flash messages (they are <p> tags inside the body) */
+p {
+    background: #e3f1ef;
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.6rem 0.8rem;
+    margin: 0 0 1rem;
+}
+
+/* 4. The form becomes a card */
+form {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+
+input {
+    display: block;          /* one input per line */
+    width: 100%;
+    box-sizing: border-box;  /* padding no longer makes the input wider than 100% */
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--ink);
+}
+
+input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+}
+
+button {
+    width: 100%;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--accent-dark);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+/* 5. Links (Logout, and any "already have an account?" link) */
+a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+a:hover {
+    color: var(--accent-dark);
+}
