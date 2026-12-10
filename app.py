@@ -30,6 +30,28 @@ def home():
 def about():
     return "This is About Page"
 
+@app.route("/register", methods = ["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
+        conn = sqlite3.connect("database.db")
+        try:
+            hashed  = generate_password_hash(password)
+            conn.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, hashed))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            flash("User already exists!")
+            return redirect(url_for("register"))
+        finally:
+            conn.close()
+
+        flash("Account Created, Now log in.")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -57,39 +79,13 @@ def login():
 
 
 
-@app.route("/register", methods = ["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form["username"]
-        password = request.form["password"]
-        conn = sqlite3.connect("database.db")
-        try:
-            hashed  = generate_password_hash(password)
-            conn.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, hashed))
-            conn.commit()
-        except sqlite3.IntegrityError:
-            flash("User already Exist!")
-            return redirect(url_for("register"))
-        finally:
-            conn.close()
-
-        flash("Account Created, Now log in.")
-        return redirect(url_for("login"))
-
-    return render_template("register.html")
-
 @app.route("/dashboard")
 def dashboard():
-    if "user_id" not in session: #is the wristband missing?
-        return redirect(url_for("login")) #yes : stop here and send them  to login page
+    if "user_id" not in session:
+        return redirect(url_for("login"))
 
-    # return f"Welcome, {session['username']}!" #no : greet them 
     return render_template("dashboard.html")
 
-
-@app.route("/whoami")
-def whoami():
-    return f"Logged in as {session.get('username')}"
 
 @app.route("/logout")
 def logout():
